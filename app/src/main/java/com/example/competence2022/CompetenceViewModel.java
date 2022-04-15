@@ -33,9 +33,7 @@ public class CompetenceViewModel extends AndroidViewModel {
 
     public void insert(Competence uneCompetence) { monRepository.insert(uneCompetence); }
 
-    public void deleteCompetence(Competence competenceASupprimer){
-        monRepository.deleteCompetence(competenceASupprimer);
-    }
+    public void deleteCompetence(Competence uneCompetence) {monRepository.deleteCompetence(uneCompetence);}
 
 
 }

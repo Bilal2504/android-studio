@@ -39,14 +39,15 @@ public class MainActivity extends AppCompatActivity {
     public CompetenceListAdapter adapter;
     private CompetenceViewModel uneCompetenceViewModel;
     private ItemTouchHelper monHelper ;
-
-
-
+    public RecyclerView recyclerView;
+    public RecyclerView viewHolder;
+    public RecyclerView target;
 
 
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -60,7 +61,8 @@ public class MainActivity extends AppCompatActivity {
 
         uneCompetenceViewModel = new ViewModelProvider(this).get(CompetenceViewModel.class);
 
-        uneCompetenceViewModel.getMesCompetences().observe(this, new Observer<List<Competence>>() {
+        uneCompetenceViewModel.getMesCompetences().observe(this, new Observer<List<Competence>>()
+        {
             @Override
             public void onChanged(@Nullable List<Competence> competences) {
                 adapter.setMesCompetences(competences);
@@ -68,44 +70,50 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-       /* binding.fab.setOnClickListener(new View.OnClickListener() {
+       binding.fab.setOnClickListener(new View.OnClickListener()
+       {
             @Override
             public void onClick(View view) {
                 Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                         .setAction("Action", null).show();
             }
-        });*/
+        });
 
-        binding.fab.setOnClickListener(new View.OnClickListener() {
+        binding.fab.setOnClickListener(new View.OnClickListener()
+        {
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(MainActivity.this, NouvelleCompetence.class);
                 startActivityForResult(intent, NEW_COMPETENCE_ACTIVITY_REQUEST_CODE);
             }
-        });
 
-        monHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0,ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
-            @Override
-            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
-                return false;
-            }
 
-            @Override
-            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            ItemTouchHelper monHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
 
-                int position = viewHolder.getAdapterPosition();
-                Competence maCompetence = adapter.getCompetenceALaPosition(position);
+                @Override
+                public boolean onMove(@NonNull RecyclerView recyclerView,
+                                      @NonNull RecyclerView.ViewHolder viewHolder,
+                                      @NonNull RecyclerView.ViewHolder target) {
+                    return false;
+                }
 
+                @Override
+                public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                    int position = viewHolder.getAdapterPosition();
+                    Competence uneCompetence = adapter.getCompetenceALaPosition(position);
                     Toast.makeText(MainActivity.this, "Suppression de " +
-                            maCompetence.getNomCompetence(), Toast.LENGTH_LONG).show();
+                            uneCompetence.getNomCompetence(), Toast.LENGTH_LONG).show();
+                    uneCompetenceViewModel.deleteCompetence(uneCompetence);
 
-                    uneCompetenceViewModel.deleteCompetence(maCompetence);
+                    monHelper.attachToRecyclerView(recyclerView);
+                }
+
+            });
 
 
 
-            }
+
         });
-
     }
 
     @Override
@@ -113,7 +121,6 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         RecyclerView recyclerView = findViewById(R.id.recyclerview);
         adapter = new CompetenceListAdapter(this);
-        monHelper.attachToRecyclerView(recyclerView);
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
     }
